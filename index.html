@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ireland_3Node_Stochastic_SpineOpt | SpineOpt v1.2.0 Case Study</title>
+
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --sidebar-bg: #f8fafc;
+            --sidebar-border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-main);
+            background-color: #f1f5f9;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        #sidebar {
+            width: 350px;
+            min-width: 350px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+
+        .brand-box { margin-bottom: 16px; }
+        .brand-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            word-break: break-word;
+        }
+        .brand-subtitle {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--primary-light);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 3px;
+        }
+
+        .path-settings { margin-bottom: 16px; }
+        .path-settings details { background:#fff; border:1px solid var(--border-color); border-radius:8px; padding:8px 12px; }
+        .path-settings summary { cursor:pointer; font-weight:600; font-size:0.80rem; color:#334155; }
+        .path-settings label { display:block; font-size:0.75rem; color:#475569; margin:8px 0 4px; font-weight:600; }
+        .path-settings input[type=text] {
+            width:100%; box-sizing:border-box; padding:6px 8px; font-size:0.74rem;
+            border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#0f172a;
+        }
+        .path-btn-row { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+        .mini-btn {
+            flex: 1; padding: 6px 8px; font-size: 0.74rem; font-weight: 600;
+            border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc;
+            color: #1e3a8a; cursor: pointer; text-align: center;
+        }
+        .mini-btn:hover { background: #e0e7ff; border-color: #93c5fd; }
+        .mini-btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+        .mini-btn.primary:hover { background: var(--primary-light); }
+
+        #status-msg { font-size:0.74rem; color:#16a34a; margin-top:6px; font-weight:500; }
+
+        .nav-section-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 16px 8px 6px 8px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            color: #334155;
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            margin-bottom: 3px;
+            transition: all 0.15s ease;
+            font-weight: 500;
+            text-align: left;
+        }
+        .nav-btn:hover { background-color: #e2e8f0; color: var(--primary-light); }
+        .nav-btn.active {
+            background-color: #e0e7ff;
+            color: var(--primary);
+            font-weight: 700;
+            border: 1px solid #c7d2fe;
+        }
+
+        .accordion-wrapper { margin-bottom: 4px; }
+        .accordion-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            color: #334155;
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: left;
+        }
+        .accordion-header:hover { background-color: #e2e8f0; }
+        .accordion-header.open { color: var(--primary); font-weight: 700; }
+        .accordion-chevron { font-size: 0.65rem; transition: transform 0.2s ease; }
+        .accordion-header.open .accordion-chevron { transform: rotate(90deg); }
+        .accordion-body {
+            display: none;
+            padding-left: 10px;
+            margin-top: 2px;
+            border-left: 2px solid #cbd5e1;
+            margin-left: 10px;
+        }
+        .accordion-body.open { display: block; }
+        .accordion-body .nav-btn { font-size: 0.82rem; padding: 6px 10px; }
+
+        /* --- CONTENT AREA --- */
+        #content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 40px;
+        }
+
+        .header-box { margin-bottom: 22px; }
+        .header-tag {
+            display: inline-block;
+            background: #e0e7ff;
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+        .header-title { font-size: 1.55rem; font-weight: 700; color: var(--primary); }
+        .header-subtitle { font-size: 0.92rem; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 16px 18px;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary-light);
+        }
+        .kpi-title { font-size: 0.74rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+        .kpi-value { font-size: 1.4rem; font-weight: 700; color: var(--text-main); margin-top: 4px; }
+        .kpi-delta { font-size: 0.78rem; color: #16a34a; margin-top: 2px; }
+        .kpi-delta.neg { color: #dc2626; }
+        .kpi-delta.warn { color: #d97706; }
+
+        .tab-bar {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 18px;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 9px 16px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+        }
+        .tab-btn.active {
+            color: var(--primary-light);
+            border-bottom-color: var(--primary-light);
+            font-weight: 600;
+        }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        /* --- FIGURE CARD & ZOOM TOOLBAR --- */
+        .figure-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 22px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .figure-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            color: #ffffff;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #334155;
+        }
+        .figure-toolbar .tb-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .figure-toolbar .tb-btn {
+            background: #334155;
+            border: 1px solid #475569;
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 500;
+            transition: background 0.15s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            user-select: none;
+        }
+        .figure-toolbar .tb-btn:hover { background: #475569; }
+        .zoom-indicator {
+            min-width: 45px;
+            text-align: center;
+            font-weight: 600;
+            color: #93c5fd;
+            font-size: 0.82rem;
+        }
+
+        .viewport-wrapper {
+            width: 100%;
+            height: 490px;
+            overflow: auto;
+            position: relative;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 14px;
+        }
+        .zoom-target {
+            width: 100%;
+            max-width: 960px;
+            transform-origin: top left;
+            transition: transform 0.15s ease-out;
+        }
+        .zoom-target svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .caption-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 16px;
+            font-size: 0.84rem;
+            color: #475569;
+            background-color: #f8fafc;
+            border-top: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            font-size: 0.88rem;
+        }
+        th, td { padding: 11px 15px; text-align: left; }
+        th { background: #f8fafc; font-weight: 600; color: #475569; border-bottom: 1px solid var(--border-color); }
+        tr:not(:last-child) td { border-bottom: 1px solid #f1f5f9; }
+
+        .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .desc-box {
+            background: #ffffff;
+            border-left: 4px solid var(--primary-light);
+            padding: 14px 18px;
+            border-radius: 6px;
+            font-size: 0.90rem;
+            color: #334155;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+        .desc-formula {
+            font-family: 'Courier New', Courier, monospace;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .file-link {
+            color: var(--primary-light);
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 0.86rem;
+        }
+        .file-link:hover { text-decoration: underline; }
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+        .badge-gray { background: #f1f5f9; color: #475569; }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .preview-box {
+            display: none;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.78rem;
+            max-height: 360px;
+            overflow: auto;
+            white-space: pre-wrap;
+            line-height: 1.45;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+        <div class="brand-box">
+            <div class="brand-title">Ireland_3Node_Stochastic_SpineOpt</div>
+            <div class="brand-subtitle">Stochastic Power System Case Study</div>
+        </div>
+
+        <div class="path-settings">
+            <details open>
+                <summary>⚙️ Local Study Directory</summary>
+                <label for="rootPath">Root Folder / Base Path:</label>
+                <input type="text" id="rootPath" value="./" placeholder="./ or path/to/study_folder">
+
+                <label for="outDb">Output SQLite Store:</label>
+                <input type="text" id="outDb" value="ireland_3node_output.sqlite" placeholder="output.sqlite">
+
+                <div class="path-btn-row">
+                    <button type="button" class="mini-btn" onclick="applyCustomPaths()">Apply Path</button>
+                    <button type="button" class="mini-btn primary" onclick="document.getElementById('folderPicker').click()">Browse Folder</button>
+                    <button type="button" class="mini-btn" onclick="document.getElementById('filePicker').click()">Pick Files</button>
+                </div>
+
+                <input type="file" id="folderPicker" webkitdirectory directory multiple style="display:none" onchange="handleSelectedFiles(this.files, true)">
+                <input type="file" id="filePicker" multiple accept=".jl,.txt,.sqlite,.db,.csv" style="display:none" onchange="handleSelectedFiles(this.files, false)">
+            </details>
+            <div id="status-msg">Default path: ./ (select folder or files to attach)</div>
+        </div>
+
+        <button class="nav-btn active" onclick="showView('sec-overview', this)">Executive Study Overview</button>
+
+        <div class="nav-section-label">Case Study Modules</div>
+
+        <div class="accordion-wrapper">
+            <div class="accordion-header open" onclick="toggleAccordion(this)">
+                <span>Simulation Modules</span>
+                <span class="accordion-chevron">▶</span>
+            </div>
+            <div class="accordion-body open">
+                <button class="nav-btn" onclick="showView('sec-q1', this)">Module 1: 3-Node Topology & Stage 1</button>
+                <button class="nav-btn" onclick="showView('sec-q2', this)">Module 2: Weather Tree & Dispatch</button>
+                <button class="nav-btn" onclick="showView('sec-q3', this)">Module 3: LDES vs. BESS Dynamics</button>
+                <button class="nav-btn" onclick="showView('sec-all-tasks', this)">Cross-Module Synthesis</button>
+            </div>
+        </div>
+
+        <div class="accordion-wrapper">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <span>Modeling Framework</span>
+                <span class="accordion-chevron">▶</span>
+            </div>
+            <div class="accordion-body">
+                <button class="nav-btn" onclick="showView('sec-tables', this)">Data & Output Browser</button>
+                <button class="nav-btn" onclick="showView('sec-methodology', this)">SpineOpt v1.2.0 Architecture</button>
+                <button class="nav-btn" onclick="showView('sec-parameters', this)">Baseline Parameters</button>
+            </div>
+        </div>
+
+        <button class="nav-btn" onclick="showView('sec-context', this)">Policy Context & Project Files</button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div id="content-area">
+
+        <!-- ==================== EXECUTIVE STUDY OVERVIEW ==================== -->
+        <div id="sec-overview" class="content-view">
+            <div class="header-box">
+                <div class="header-tag">SpineOpt v1.2.0 · 2-Stage Stochastic Exercise</div>
+                <div class="header-title">Ireland 3-Node Power System: Spatial Bottlenecks, Dunkelflaute & LDES</div>
+                <div class="header-subtitle">A computational case study evaluating regional wind siting, West–East grid congestion, 2-hour BESS vs. 48-hour LDES, and gas backup over a 168-hour winter week.</div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-title">Expected System Cost</div>
+                    <div class="kpi-value" id="kpi-cost">€29.34 M</div>
+                    <div class="kpi-delta" id="kpi-status">Stage 1 + Expected Stage 2 (OPTIMAL)</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Dunkelflaute Gas Share</div>
+                    <div class="kpi-value" id="kpi-dunk-gas">49.5%</div>
+                    <div class="kpi-delta neg" id="kpi-dunk-mwh">247.2 GWh thermal backup</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Storage Invested</div>
+                    <div class="kpi-value" id="kpi-storage">10,861 MWh</div>
+                    <div class="kpi-delta" id="kpi-storage-sub">10,311 MWh LDES + 550 MWh BESS</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Storm West Curtailment</div>
+                    <div class="kpi-value" id="kpi-curtail">47.5%</div>
+                    <div class="kpi-delta warn" id="kpi-curtail-mwh">206.9 GWh bottlenecked on 1.4 GW line</div>
+                </div>
+            </div>
+
+            <div class="desc-box" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:24px;">
+                <div style="flex:1 1 420px;">
+                    <strong style="color:var(--primary); font-size:0.96rem;">Study Scope & Core Policy Insights</strong>
+                    <p style="margin:6px 0 10px; color:#475569;">
+                        Inspired by current debates on Irish electricity decarbonisation (Burke & Foley), this exercise models Ireland's structural grid trade-offs: West onshore wind behind a <span class="desc-formula">1,400 MW</span> West–Midlands bottleneck, East demand & offshore wind (`Dublin_East`), short-duration BESS vs. LDES, and multi-day winter wind lulls (<strong>Dunkelflaute</strong>).
+                    </p>
+                    <ul style="margin-left:18px; color:#334155; line-height:1.6;">
+                        <li><strong>Near-Zero Gas on Windy Weeks:</strong> Stage-1 builds (`3.59 GW` West Wind, `2.00 GW` East Offshore, `326 MW / 10.3 GWh` LDES, `114 MW / 550 MWh` BESS) push gas down to <strong>0.2%</strong> in Normal Winter and <strong>0.0%</strong> in Wind Storms.</li>
+                        <li><strong>Day-1 Pre-Charging for Dunkelflaute:</strong> Anticipating a 25% chance of a 4-day calm, LDES pre-charges to <strong>2,602 MWh</strong> on Day 1 (`Stage1_Root`) and discharges <strong>10.3 GWh</strong> during Dunkelflaute—yet gas backup still supplies <strong>49.5%</strong> (`247.2 GWh`) alongside `99.7 GWh` French imports.</li>
+                        <li><strong>Grid Congestion Penalty:</strong> During Atlantic storms, the `1,400 MW` West–Midlands line forces <strong>206.9 GWh (47.5%)</strong> of West wind curtailment despite LDES filling 100% of its `10,311 MWh` reservoir.</li>
+                    </ul>
+                </div>
+                <div style="flex:0 0 220px; background:#f8fafc; border:1px solid var(--border-color); border-radius:8px; padding:14px;">
+                    <strong style="font-size:0.84rem; color:var(--primary); display:block; margin-bottom:6px;">Solver Summary</strong>
+                    <div id="solver-summary-box" style="font-size:0.78rem; color:#334155; line-height:1.65;">
+                        • <strong>Engine:</strong> SpineOpt v1.2.0<br>
+                        • <strong>Solver:</strong> HiGHS 1.16.0 (LP)<br>
+                        • <strong>Rows / Cols:</strong> 17,176 / 16,363<br>
+                        • <strong>Presolved:</strong> 4,079 / 9,006<br>
+                        • <strong>Simplex Iter:</strong> 4,782 (0.15 s)<br>
+                        • <strong>Status:</strong> OPTIMAL (0.00% gap)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overview Figure Card: 3-Node Topology -->
+            <div class="figure-card">
+                <div class="figure-toolbar">
+                    <div class="tb-group"><span>Diagram: <strong>3-Node Irish Grid Topology, Bottlenecks & Stage-1 Capacity</strong></span></div>
+                    <div class="tb-group">
+                        <button class="tb-btn" onclick="zoomFigure('ov', -0.15)">Zoom −</button>
+                        <span id="zoom-indicator-ov" class="zoom-indicator">100%</span>
+                        <button class="tb-btn" onclick="zoomFigure('ov', 0.15)">Zoom +</button>
+                        <button class="tb-btn" onclick="zoomFigure('ov', 0, true)">Reset</button>
+                    </div>
+                </div>
+                <div class="viewport-wrapper">
+                    <div class="zoom-target" id="zoom-target-ov">
+                        <svg viewBox="0 0 920 400" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="920" height="400" fill="#f8fafc" rx="8"/>
+                            <text x="460" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">Ireland 3-Node Stochastic Power System Architecture (SpineOpt v1.2.0)</text>
+
+                            <line x1="215" y1="165" x2="355" y2="165" stroke="#dc2626" stroke-width="5"/>
+                            <polygon points="355,165 343,158 343,172" fill="#dc2626"/>
+                            <rect x="235" y="128" width="102" height="28" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+                            <text x="286" y="141" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">Bottleneck</text>
+                            <text x="286" y="152" text-anchor="middle" font-size="10" fill="#991b1b">1,400 MW (1% loss)</text>
+
+                            <line x1="535" y1="165" x2="665" y2="165" stroke="#2563eb" stroke-width="5"/>
+                            <polygon points="665,165 653,158 653,172" fill="#2563eb"/>
+                            <rect x="550" y="128" width="100" height="28" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+                            <text x="600" y="141" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">East Corridor</text>
+                            <text x="600" y="152" text-anchor="middle" font-size="10" fill="#1e40af">1,600 MW (1% loss)</text>
+
+                            <line x1="755" y1="295" x2="755" y2="230" stroke="#059669" stroke-width="4" stroke-dasharray="6,3"/>
+                            <polygon points="755,225 748,237 762,237" fill="#059669"/>
+                            <rect x="768" y="246" width="132" height="30" rx="4" fill="#dcfce7" stroke="#059669"/>
+                            <text x="834" y="259" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Celtic Interconnector</text>
+                            <text x="834" y="271" text-anchor="middle" font-size="10" fill="#166534">700 MW · €110/MWh</text>
+
+                            <rect x="35" y="100" width="180" height="130" rx="10" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+                            <text x="125" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">West_NW_Wind</text>
+                            <text x="125" y="142" text-anchor="middle" font-size="11" fill="#64748b">Demand: 300 MW flat</text>
+                            <line x1="50" y1="152" x2="200" y2="152" stroke="#e2e8f0"/>
+                            <text x="125" y="170" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Existing Wind: 1,500 MW</text>
+                            <text x="125" y="187" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Stage-1 Add: +2,090.3 MW</text>
+                            <text x="125" y="205" text-anchor="middle" font-size="10" fill="#475569">Total: 3,590.3 MW (tb_1h)</text>
+
+                            <rect x="355" y="100" width="180" height="130" rx="10" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+                            <text x="445" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Midlands_Storage</text>
+                            <text x="445" y="142" text-anchor="middle" font-size="11" fill="#64748b">Demand: 150 MW flat</text>
+                            <line x1="370" y1="152" x2="520" y2="152" stroke="#e2e8f0"/>
+                            <text x="445" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">BESS: 114.1 MW (tb_1h)</text>
+                            <text x="445" y="187" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">LDES: 326.4 MW (tb_4h)</text>
+                            <text x="445" y="205" text-anchor="middle" font-size="10" fill="#475569">Both active Days 1–7</text>
+
+                            <rect x="665" y="85" width="225" height="145" rx="10" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+                            <text x="777" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Dublin_East</text>
+                            <text x="777" y="126" text-anchor="middle" font-size="11" fill="#64748b">Winter Load: 2.8–3.4 GW</text>
+                            <line x1="680" y1="135" x2="875" y2="135" stroke="#e2e8f0"/>
+                            <text x="777" y="153" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Offshore: 400 + 1,600 MW</text>
+                            <text x="777" y="170" text-anchor="middle" font-size="11" fill="#475569">Solar PV: 600 MW fixed</text>
+                            <text x="777" y="188" text-anchor="middle" font-size="11" font-weight="600" fill="#b45309">Gas CCGT (2.8GW) + OCGT (0.8GW)</text>
+                            <text x="777" y="206" text-anchor="middle" font-size="10" fill="#92400e">€209–303/MWh_e (tb_4h fuel)</text>
+
+                            <rect x="675" y="295" width="160" height="58" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+                            <text x="755" y="319" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">France_Grid</text>
+                            <text x="755" y="337" text-anchor="middle" font-size="10" fill="#047857">5.8–99.7 GWh/branch</text>
+
+                            <rect x="315" y="280" width="125" height="68" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                            <text x="377" y="303" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">BESS_2h_Tank</text>
+                            <text x="377" y="320" text-anchor="middle" font-size="10" fill="#1e40af">88% RTE · 1h block</text>
+                            <text x="377" y="335" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">549.6 MWh (4.8h)</text>
+
+                            <rect x="455" y="280" width="135" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+                            <text x="522" y="303" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">LDES_Reservoir</text>
+                            <text x="522" y="320" text-anchor="middle" font-size="10" fill="#047857">75% RTE · 4h block</text>
+                            <text x="522" y="335" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">10,311 MWh (31.6h)</text>
+
+                            <line x1="415" y1="230" x2="377" y2="280" stroke="#2563eb" stroke-width="2"/>
+                            <line x1="475" y1="230" x2="522" y2="280" stroke="#059669" stroke-width="2"/>
+
+                            <rect x="35" y="268" width="245" height="95" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+                            <text x="48" y="288" font-size="11" font-weight="700" fill="#1e3a8a">2-Stage Stochastic Weather Tree</text>
+                            <text x="48" y="306" font-size="10" fill="#334155">• Stage 1 (Day 1): Root (Windy, p=1.0)</text>
+                            <text x="48" y="322" font-size="10" fill="#2563eb">• Normal Winter (Days 2–7, p=0.50)</text>
+                            <text x="48" y="338" font-size="10" fill="#dc2626">• Severe Dunkelflaute (4d calm, p=0.25)</text>
+                            <text x="48" y="354" font-size="10" fill="#059669">• High-Wind Storm (curtailment, p=0.25)</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="caption-bar">
+                    <span>Figure 1: Spatial topology, transmission limits, temporal blocks (`tb_1h` vs `tb_4h`), and Stage-1 capacity additions.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MODULE 1 ==================== -->
+        <div id="sec-q1" class="content-view" style="display:none;">
+            <div class="header-box">
+                <div class="header-tag">Module 1 · Network & Stage-1 Decisions</div>
+                <div class="header-title">3-Node Irish Grid & Stage-1 Optimal Investments</div>
+                <div class="header-subtitle">Analyzing here-and-now capacity expansion across West onshore wind, Dublin offshore wind, BESS, and LDES.</div>
+            </div>
+
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchTab(this, 'tab-q1-fig')">Capacity Chart</button>
+                <button class="tab-btn" onclick="switchTab(this, 'tab-q1-table')">Investment Table</button>
+                <button class="tab-btn" onclick="switchTab(this, 'tab-q1-desc')">Economic Interpretation</button>
+            </div>
+
+            <div id="tab-q1-fig" class="tab-pane active">
+                <div class="figure-card">
+                    <div class="figure-toolbar">
+                        <div class="tb-group"><span>Chart: <strong>Existing vs. Newly Invested Stage-1 Capacity (MW)</strong></span></div>
+                        <div class="tb-group">
+                            <button class="tb-btn" onclick="zoomFigure('q1', -0.15)">Zoom −</button>
+                            <span id="zoom-indicator-q1" class="zoom-indicator">100%</span>
+                            <button class="tb-btn" onclick="zoomFigure('q1', 0.15)">Zoom +</button>
+                            <button class="tb-btn" onclick="zoomFigure('q1', 0, true)">Reset</button>
+                        </div>
+                    </div>
+                    <div class="viewport-wrapper">
+                        <div class="zoom-target" id="zoom-target-q1">
+                            <svg viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="860" height="360" fill="#ffffff"/>
+                                <text x="430" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Stage-1 Generation & Storage Power Portfolio (MW)</text>
+
+                                <line x1="150" y1="60" x2="800" y2="60" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                                <line x1="150" y1="115" x2="800" y2="115" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                                <line x1="150" y1="170" x2="800" y2="170" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                                <line x1="150" y1="225" x2="800" y2="225" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                                <line x1="150" y1="280" x2="800" y2="280" stroke="#94a3b8"/>
+
+                                <!-- 0 to 4000 MW (220px = 4000 MW -> 0.055 px/MW) -->
+                                <text x="140" y="284" text-anchor="end" font-size="11" fill="#64748b">0 MW</text>
+                                <text x="140" y="229" text-anchor="end" font-size="11" fill="#64748b">1,000 MW</text>
+                                <text x="140" y="174" text-anchor="end" font-size="11" fill="#64748b">2,000 MW</text>
+                                <text x="140" y="119" text-anchor="end" font-size="11" fill="#64748b">3,000 MW</text>
+                                <text x="140" y="64" text-anchor="end" font-size="11" fill="#64748b">4,000 MW</text>
+
+                                <!-- West Wind: 1500 (82.5px) + 2090.3 (115px) = 3590.3 (197.5px) -->
+                                <rect x="175" y="197.5" width="72" height="82.5" fill="#1e3a8a"/>
+                                <rect x="175" y="82.5" width="72" height="115.0" fill="#60a5fa"/>
+                                <text x="211" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">3,590 MW</text>
+                                <text x="211" y="298" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">West Wind</text>
+
+                                <!-- East Offshore: 400 (22px) + 1600 (88px) = 2000 (110px) -->
+                                <rect x="280" y="258.0" width="72" height="22.0" fill="#1e3a8a"/>
+                                <rect x="280" y="170.0" width="72" height="88.0" fill="#60a5fa"/>
+                                <text x="316" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">2,000 MW</text>
+                                <text x="316" y="298" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">East Offshore</text>
+
+                                <!-- Solar PV: 600 MW (33px) -->
+                                <rect x="385" y="247.0" width="72" height="33.0" fill="#f59e0b"/>
+                                <text x="421" y="239" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">600 MW</text>
+                                <text x="421" y="298" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Dublin Solar</text>
+
+                                <!-- LDES: 326.4 MW (18px) -->
+                                <rect x="490" y="262.0" width="72" height="18.0" fill="#10b981"/>
+                                <text x="526" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">326 MW</text>
+                                <text x="526" y="298" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">LDES (10.3 GWh)</text>
+
+                                <!-- BESS 2h: 114.1 MW (6.3px) -->
+                                <rect x="595" y="273.5" width="72" height="6.5" fill="#60a5fa"/>
+                                <text x="631" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">114 MW</text>
+                                <text x="631" y="298" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">BESS (550 MWh)</text>
+
+                                <!-- Gas CCGT: 2800 MW (154px) -->
+                                <rect x="700" y="126.0" width="72" height="154.0" fill="#64748b"/>
+                                <text x="736" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">2,800 MW CCGT</text>
+                                <text x="736" y="298" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Dublin Gas</text>
+
+                                <rect x="190" y="325" width="14" height="14" fill="#1e3a8a"/>
+                                <text x="210" y="336" font-size="11" fill="#334155">Existing Capacity</text>
+                                <rect x="335" y="325" width="14" height="14" fill="#60a5fa"/>
+                                <text x="355" y="336" font-size="11" fill="#334155">Stage-1 New Wind / BESS</text>
+                                <rect x="520" y="325" width="14" height="14" fill="#10b981"/>
+                                <text x="540" y="336" font-size="11" fill="#334155">Stage-1 LDES (31.6h)</text>
+                                <rect x="680" y="325" width="14" height="14" fill="#64748b"/>
+                                <text x="700" y="336" font-size="11" fill="#334155">Gas Fleet (+800 MW OCGT)</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="caption-bar">
+                        <span>Stage-1 builds combine heavy West onshore (+2,090 MW), maximum East offshore (+1,600 MW), and complementary BESS + LDES.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-q1-table" class="tab-pane">
+                <table id="tbl-investments">
+                    <thead>
+                        <tr><th>Asset / Hub</th><th>Node</th><th>Existing</th><th>Newly Invested (Stage 1)</th><th>Total Available</th><th>Weekly CAPEX Rate</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>West_Onshore_Wind</strong></td><td>West_NW_Wind</td><td>1,500.0 MW</td><td><strong>2,090.3 MW</strong></td><td>3,590.3 MW</td><td>€1,800 / MW-wk</td></tr>
+                        <tr><td><strong>Dublin_Offshore_East</strong></td><td>Dublin_East</td><td>400.0 MW</td><td><strong>1,600.0 MW</strong></td><td>2,000.0 MW</td><td>€3,000 / MW-wk</td></tr>
+                        <tr><td><strong>LDES_Charge / Reservoir</strong></td><td>Midlands_Storage</td><td>0.0 MW / 0 MWh</td><td><strong>326.4 MW / 10,311.0 MWh</strong></td><td>326.4 MW / 10,311 MWh</td><td>€450/MW + €15/MWh-wk</td></tr>
+                        <tr><td><strong>BESS_2h_Charge / Tank</strong></td><td>Midlands_Storage</td><td>0.0 MW / 0 MWh</td><td><strong>114.1 MW / 549.6 MWh</strong></td><td>114.1 MW / 549.6 MWh</td><td>€300/MW + €160/MWh-wk</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="tab-q1-desc" class="tab-pane">
+                <div class="desc-box">
+                    <strong>Why the Optimiser Combines Both East Offshore & Midlands LDES:</strong><br>
+                    • <strong>Overcoming the West–East Bottleneck:</strong> Siting `1,600 MW` of new offshore wind directly at `Dublin_East` avoids the `1,400 MW` West–Midlands corridor and cuts expected system cost to <strong>€29.34 M</strong>.<br>
+                    • <strong>Complementary Storage Portfolio:</strong> `BESS_2h` (`114.1 MW / 549.6 MWh`) provides cheaper power capacity (€300/MW-wk) and 88% round-trip efficiency for diurnal evening peaks, while `LDES` (`326.4 MW / 10,311 MWh`, ~31.6 hours) provides ultra-low energy cost (€15/MWh-wk) to absorb multi-day West wind surpluses and ride through Dunkelflaute.
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MODULE 2 ==================== -->
+        <div id="sec-q2" class="content-view" style="display:none;">
+            <div class="header-box">
+                <div class="header-tag">Module 2 · Stochastic Weather Realisations (Days 2–7)</div>
+                <div class="header-title">Dispatch Mix, West Wind Curtailment & Gas Dependency</div>
+                <div class="header-subtitle">Comparing Normal Winter (50%), 4-Day Dunkelflaute (25%), and High-Wind Storm (25%) outcomes across Days 2–7 (144 hours).</div>
+            </div>
+
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchTab(this, 'tab-q2-fig')">Dispatch Comparison Chart</button>
+                <button class="tab-btn" onclick="switchTab(this, 'tab-q2-table')">Branch Metrics Table</button>
+                <button class="tab-btn" onclick="switchTab(this, 'tab-q2-desc')">Irish Grid Policy Takeaways</button>
+            </div>
+
+            <div id="tab-q2-fig" class="tab-pane active">
+                <div class="figure-card">
+                    <div class="figure-toolbar">
+                        <div class="tb-group"><span>Chart: <strong>Stage-2 Generation & Gas Backup by Weather Branch (GWh)</strong></span></div>
+                        <div class="tb-group">
+                            <button class="tb-btn" onclick="zoomFigure('q2', -0.15)">Zoom −</button>
+                            <span id="zoom-indicator-q2" class="zoom-indicator">100%</span>
+                            <button class="tb-btn" onclick="zoomFigure('q2', 0.15)">Zoom +</button>
+                            <button class="tb-btn" onclick="zoomFigure('q2', 0, true)">Reset</button>
+                        </div>
+                    </div>
+                    <div class="viewport-wrapper">
+                        <div class="zoom-target" id="zoom-target-q2">
+                            <svg viewBox="0 0 860 370" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="860" height="370" fill="#ffffff"/>
+                                <text x="430" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Days 2–7 Electricity Supply & Curtailed West Wind (GWh)</text>
+
+                                <line x1="120" y1="60" x2="800" y2="60" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                                <line x1="120" y1="115" x2="800" y2="115" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                                <line x1="120" y1="170" x2="800" y2="170" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                                <line x1="120" y1="225" x2="800" y2="225" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                                <line x1="120" y1="280" x2="800" y2="280" stroke="#94a3b8"/>
+
+                                <!-- 0 to 520 GWh (220px = 520 GWh -> 0.423 px/GWh) -->
+                                <text x="110" y="284" text-anchor="end" font-size="11" fill="#64748b">0 GWh</text>
+                                <text x="110" y="229" text-anchor="end" font-size="11" fill="#64748b">130 GWh</text>
+                                <text x="110" y="174" text-anchor="end" font-size="11" fill="#64748b">260 GWh</text>
+                                <text x="110" y="119" text-anchor="end" font-size="11" fill="#64748b">390 GWh</text>
+                                <text x="110" y="64" text-anchor="end" font-size="11" fill="#64748b">520 GWh</text>
+
+                                <!-- Normal Winter: West 232.6 (98.4px), East 161.3 (68.2px), Celtic 67.5 (28.6px), Gas 0.9 (0.4px), Stor 14.2 (6px) | Curtail 25.9 (11px) -->
+                                <rect x="175" y="181.6" width="75" height="98.4" fill="#2563eb"/>
+                                <rect x="175" y="113.4" width="75" height="68.2" fill="#0ea5e9"/>
+                                <rect x="175" y="84.8"  width="75" height="28.6" fill="#10b981"/>
+                                <rect x="175" y="78.8"  width="75" height="6.0"  fill="#8b5cf6"/>
+                                <text x="212" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Gas: 0.2%</text>
+                                <rect x="258" y="269.0" width="38" height="11.0" fill="#ef4444"/>
+                                <text x="277" y="262" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">25.9</text>
+                                <text x="232" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Normal Winter (50%)</text>
+
+                                <!-- Dunkelflaute: West 92.6 (39.2px), East 64.3 (27.2px), Celtic 99.7 (42.2px), Gas 247.2 (104.6px), Stor 13.4 (5.7px) | Curtail 0.4 (1px) -->
+                                <rect x="395" y="240.8" width="75" height="39.2" fill="#2563eb"/>
+                                <rect x="395" y="213.6" width="75" height="27.2" fill="#0ea5e9"/>
+                                <rect x="395" y="171.4" width="75" height="42.2" fill="#10b981"/>
+                                <rect x="395" y="165.7" width="75" height="5.7"  fill="#8b5cf6"/>
+                                <rect x="395" y="61.1"  width="75" height="104.6" fill="#64748b"/>
+                                <text x="432" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Gas 49.5%</text>
+                                <rect x="478" y="278.5" width="38" height="1.5" fill="#ef4444"/>
+                                <text x="497" y="272" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">0.4</text>
+                                <text x="452" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">Dunkelflaute (25%)</text>
+
+                                <!-- Storm: West 229.1 (96.9px), East 226.6 (95.8px), Celtic 5.8 (2.5px), Gas 0, Stor 16.8 (7.1px) | Curtail 206.9 (87.5px) -->
+                                <rect x="615" y="183.1" width="75" height="96.9" fill="#2563eb"/>
+                                <rect x="615" y="87.3"  width="75" height="95.8" fill="#0ea5e9"/>
+                                <rect x="615" y="84.8"  width="75" height="2.5"  fill="#10b981"/>
+                                <rect x="615" y="77.7"  width="75" height="7.1"  fill="#8b5cf6"/>
+                                <text x="652" y="71" text-anchor="middle" font-size="10" font-weight="700" fill="#059669">Gas: 0.0%</text>
+                                <rect x="698" y="192.5" width="38" height="87.5" fill="#ef4444"/>
+                                <text x="717" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">206.9</text>
+                                <text x="672" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#059669">Wind Storm (25%)</text>
+
+                                <rect x="85"  y="330" width="12" height="12" fill="#2563eb"/><text x="102" y="340" font-size="11" fill="#334155">West Wind</text>
+                                <rect x="180" y="330" width="12" height="12" fill="#0ea5e9"/><text x="197" y="340" font-size="11" fill="#334155">East Offshore</text>
+                                <rect x="285" y="330" width="12" height="12" fill="#10b981"/><text x="302" y="340" font-size="11" fill="#334155">Celtic Imports</text>
+                                <rect x="395" y="330" width="12" height="12" fill="#8b5cf6"/><text x="412" y="340" font-size="11" fill="#334155">BESS + LDES Discharged</text>
+                                <rect x="555" y="330" width="12" height="12" fill="#64748b"/><text x="572" y="340" font-size="11" fill="#334155">Gas Backup</text>
+                                <rect x="655" y="330" width="12" height="12" fill="#ef4444"/><text x="672" y="340" font-size="11" fill="#dc2626">Curtailed West Wind</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="caption-bar">
+                        <span>Stacked supply (GWh) vs. curtailed West wind (red bar) across the three Stage-2 weather branches.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-q2-table" class="tab-pane">
+                <table id="tbl-branches">
+                    <thead>
+                        <tr><th>Weather Branch (Days 2–7)</th><th>Prob.</th><th>West Wind Dispatched</th><th>West Curtailed</th><th>East Offshore / Celtic</th><th>Storage Discharged (BESS / LDES)</th><th>Gas Backup (% Demand)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Normal_Winter</strong></td><td>50%</td><td>232,596 MWh</td><td>25,902 MWh (10.0%)</td><td>161,280 / 67,549 MWh</td><td>3,421 / 10,749 MWh</td><td>945 MWh (<strong>0.2%</strong>)</td></tr>
+                        <tr><td><strong>Severe_Dunkelflaute</strong></td><td>25%</td><td>92,619 MWh</td><td>441 MWh (0.5%)</td><td>64,320 / 99,738 MWh</td><td>3,092 / 10,307 MWh</td><td>247,209 MWh (<strong>49.5%</strong>)</td></tr>
+                        <tr><td><strong>High_Wind_Curtailment</strong></td><td>25%</td><td>229,071 MWh</td><td>206,929 MWh (47.5%)</td><td>226,560 / 5,848 MWh</td><td>3,092 / 13,687 MWh</td><td>0 MWh (<strong>0.0%</strong>)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="tab-q2-desc" class="tab-pane">
+                <div class="desc-box">
+                    <strong>Connecting Results to the Irish Renewables & Grid Debate (`Post on Renewables_Electricifcation_in_Ireland.txt`):</strong><br>
+                    1. <strong>Curtailment Is Dominated by Transmission Bottlenecks:</strong> Even with 10.3 GWh of LDES absorbing surplus wind, the 1,400 MW West–Midlands line forces <strong>47.5% curtailment (206.9 GWh)</strong> during the 4-day Atlantic storm—mirroring Burke's warning that wind expansion outpacing transmission drives high dispatch-down.<br>
+                    2. <strong>Dunkelflaute Still Needs Firm Power:</strong> LDES + BESS discharge **13.4 GWh** and Celtic imports **99.7 GWh** during Dunkelflaute, cutting gas dependency compared to an un-reinforced grid, yet gas still provides **49.5% (247.2 GWh)** across the 4-day wind lull.<br>
+                    3. <strong>Value of East Siting:</strong> `Dublin_Offshore_East` (`2,000 MW`) delivers **226.6 GWh** in the storm and **161.3 GWh** in normal winter directly into Dublin without hitting the West–Midlands bottleneck.
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MODULE 3 ==================== -->
+        <div id="sec-q3" class="content-view" style="display:none;">
+            <div class="header-box">
+                <div class="header-tag">Module 3 · Multi-Resolution Storage Behavior</div>
+                <div class="header-title">2-Hour BESS vs. 48-Hour LDES State-of-Charge (SOC)</div>
+                <div class="header-subtitle">Observing how Day-1 pre-charging (`Stage1_Root`) hedges against Stage-2 Dunkelflaute and how LDES absorbs storm curtailment.</div>
+            </div>
+
+            <div class="figure-card">
+                <div class="figure-toolbar">
+                    <div class="tb-group"><span>Chart: <strong>LDES & BESS Peak vs. Pre-Charged SOC Across Scenarios (MWh)</strong></span></div>
+                    <div class="tb-group">
+                        <button class="tb-btn" onclick="zoomFigure('q3', -0.15)">Zoom −</button>
+                        <span id="zoom-indicator-q3" class="zoom-indicator">100%</span>
+                        <button class="tb-btn" onclick="zoomFigure('q3', 0.15)">Zoom +</button>
+                        <button class="tb-btn" onclick="zoomFigure('q3', 0, true)">Reset</button>
+                    </div>
+                </div>
+                <div class="viewport-wrapper">
+                    <div class="zoom-target" id="zoom-target-q3">
+                        <svg viewBox="0 0 860 350" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="860" height="350" fill="#ffffff"/>
+                            <text x="430" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Storage State-of-Charge: Day-1 Hedging & Stage-2 Cycling (MWh)</text>
+
+                            <!-- Gridlines (0 to 11000 MWh, 210px height -> 0.0191 px/MWh) -->
+                            <line x1="120" y1="60"  x2="800" y2="60"  stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                            <line x1="120" y1="112" x2="800" y2="112" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                            <line x1="120" y1="165" x2="800" y2="165" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                            <line x1="120" y1="217" x2="800" y2="217" stroke="#e2e8f0" stroke-dasharray="4,4"/>
+                            <line x1="120" y1="270" x2="800" y2="270" stroke="#94a3b8"/>
+
+                            <text x="110" y="274" text-anchor="end" font-size="11" fill="#64748b">0 MWh</text>
+                            <text x="110" y="221" text-anchor="end" font-size="11" fill="#64748b">2,750 MWh</text>
+                            <text x="110" y="169" text-anchor="end" font-size="11" fill="#64748b">5,500 MWh</text>
+                            <text x="110" y="116" text-anchor="end" font-size="11" fill="#64748b">8,250 MWh</text>
+                            <text x="110" y="64"  text-anchor="end" font-size="11" fill="#64748b">11,000 MWh</text>
+
+                            <!-- Stage1_Root: LDES Max 2602.2 (49.7px), BESS Max 455.2 (8.7px) -->
+                            <rect x="165" y="220.3" width="60" height="49.7" fill="#10b981"/>
+                            <text x="195" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">2,602</text>
+                            <rect x="232" y="261.3" width="35" height="8.7" fill="#2563eb"/>
+                            <text x="249" y="254" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">455</text>
+                            <text x="215" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Stage 1 (Day 1)</text>
+                            <text x="215" y="306" text-anchor="middle" font-size="10" fill="#64748b">Pre-charge hedge</text>
+
+                            <!-- Normal_Winter: LDES Max 4461.2 (85.2px), BESS Max 549.6 (10.5px) -->
+                            <rect x="335" y="184.8" width="60" height="85.2" fill="#10b981"/>
+                            <text x="365" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">4,461</text>
+                            <rect x="402" y="259.5" width="35" height="10.5" fill="#2563eb"/>
+                            <text x="419" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">550</text>
+                            <text x="385" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Normal Winter</text>
+                            <text x="385" y="306" text-anchor="middle" font-size="10" fill="#64748b">10.7 GWh LDES out</text>
+
+                            <!-- Severe_Dunkelflaute: LDES Max 2664.9 (50.9px), BESS Max 549.6 -->
+                            <rect x="505" y="219.1" width="60" height="50.9" fill="#10b981"/>
+                            <text x="535" y="212" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">2,665</text>
+                            <rect x="572" y="259.5" width="35" height="10.5" fill="#2563eb"/>
+                            <text x="589" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">550</text>
+                            <text x="555" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">Dunkelflaute</text>
+                            <text x="555" y="306" text-anchor="middle" font-size="10" fill="#64748b">Drains 2.6 GWh -> 0</text>
+
+                            <!-- High_Wind_Curtailment: LDES Max 10311.0 (196.9px), BESS Max 549.6 -->
+                            <rect x="675" y="73.1" width="60" height="196.9" fill="#10b981"/>
+                            <text x="705" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">10,311 (100%)</text>
+                            <rect x="742" y="259.5" width="35" height="10.5" fill="#2563eb"/>
+                            <text x="759" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">550</text>
+                            <text x="725" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">Wind Storm</text>
+                            <text x="725" y="306" text-anchor="middle" font-size="10" fill="#64748b">13.7 GWh LDES out</text>
+
+                            <rect x="255" y="328" width="12" height="12" fill="#10b981"/><text x="272" y="338" font-size="11" fill="#334155">LDES_Reservoir Max SOC (tb_4h, 31.6h duration)</text>
+                            <rect x="550" y="328" width="12" height="12" fill="#2563eb"/><text x="567" y="338" font-size="11" fill="#334155">BESS_2h_Tank Max SOC (tb_1h, 4.8h)</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="caption-bar">
+                    <span>LDES starts Stage 2 at 2,600.1 MWh (pre-charged on Day 1), drains to 0 MWh in Dunkelflaute, and saturates at 10,311 MWh during storms.</span>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr><th>Storage Asset</th><th>Stochastic Node</th><th>Start SOC</th><th>Max SOC</th><th>Min SOC</th><th>Operational Role</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>LDES_Reservoir</strong></td><td>Stage1_Root (Day 1)</td><td>1,304.4 MWh</td><td>2,602.2 MWh</td><td>1,304.4 MWh</td><td>Pre-charges surplus Day-1 wind before split</td></tr>
+                    <tr><td><strong>LDES_Reservoir</strong></td><td>Normal_Winter</td><td>2,600.1 MWh</td><td>4,461.2 MWh</td><td>0.0 MWh</td><td>Multi-day arbitrage (10,749 MWh discharged)</td></tr>
+                    <tr><td><strong>LDES_Reservoir</strong></td><td>Severe_Dunkelflaute</td><td>2,600.1 MWh</td><td>2,664.9 MWh</td><td>0.0 MWh</td><td>Depletes Day-1 reserve across 4-day calm (10,307 MWh)</td></tr>
+                    <tr><td><strong>LDES_Reservoir</strong></td><td>High_Wind_Curtailment</td><td>2,600.1 MWh</td><td>10,311.0 MWh</td><td>0.0 MWh</td><td>Hits 100% reservoir cap soaking storm wind (13,687 MWh)</td></tr>
+                    <tr><td><strong>BESS_2h_Tank</strong></td><td>Stage1_Root / Stage 2</td><td>114.0 / 430.8 MWh</td><td>455.2 / 549.6 MWh</td><td>0.0 MWh</td><td>Daily evening peak shaving (3,092–3,421 MWh discharged)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ==================== CROSS-MODULE SYNTHESIS ==================== -->
+        <div id="sec-all-tasks" class="content-view" style="display:none;">
+            <div class="header-box">
+                <div class="header-tag">Comprehensive Study View</div>
+                <div class="header-title">Cross-Module Synthesis</div>
+                <div class="header-subtitle">How stochastic wind uncertainty, grid bottlenecks, and storage duration interact across Ireland's 3-node network.</div>
+            </div>
+
+            <div class="two-cols">
+                <div class="desc-box">
+                    <strong style="color:var(--primary);">1. Physical Grid & Spatial Siting</strong><br>
+                    • <strong>West–Midlands Limit (`1,400 MW`):</strong> Even with `10.3 GWh` of Midlands LDES, Atlantic storms force <strong>206.9 GWh (47.5%)</strong> of West wind curtailment.<br>
+                    • <strong>East Offshore (`2,000 MW`):</strong> Siting directly at `Dublin_East` supplies `161.3–226.6 GWh` with zero transmission loss to Dublin load.
+                </div>
+                <div class="desc-box">
+                    <strong style="color:var(--primary);">2. Dunkelflaute & Multi-Scale Storage</strong><br>
+                    • <strong>Stochastic Pre-Charging:</strong> Because Stage 1 sees a 25% Dunkelflaute risk, `LDES_Reservoir` enters Day 2 with <strong>2,600 MWh</strong> stored.<br>
+                    • <strong>Residual Gas Need:</strong> Even with LDES, BESS, and `99.7 GWh` Celtic imports, a 4-day calm still requires <strong>247.2 GWh (49.5%)</strong> from Dublin gas plants.
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== DATA & OUTPUT BROWSER ==================== -->
+        <div id="sec-tables" class="content-view" style="display:none;">
+            <div class="header-box">
+                <div class="header-tag">Data Architecture</div>
+                <div class="header-title">Extracted Results Browser</div>
+                <div class="header-subtitle">Quantitative summary captured from the solved SpineOpt output store (updates live when you load a new `Console_log.txt`).</div>
+            </div>
+
+            <table id="tbl-summary">
+                <thead>
+                    <tr><th>Metric Category</th><th>Entity / Branch</th><th>Value</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Objective Value</td><td>Ireland_3Node</td><td><strong>€29,341,533</strong></td><td>Expected Stage 1 + Stage 2 cost (HiGHS Optimal, 0.15 s)</td></tr>
+                    <tr><td>Stage-1 Generation</td><td>West_Onshore_Wind / East Offshore</td><td>3,590.3 MW / 2,000.0 MW</td><td>+2,090.3 MW West & +1,600.0 MW East newly invested</td></tr>
+                    <tr><td>Stage-1 Storage</td><td>LDES (31.6h) / BESS (4.8h)</td><td>326.4 MW (10.3 GWh) / 114.1 MW (0.55 GWh)</td><td>Active across Stage 1 and all 3 Stage-2 branches</td></tr>
+                    <tr><td>Normal_Winter (50%)</td><td>West / East / Celtic / Gas</td><td>232.6 / 161.3 / 67.5 / 0.9 GWh</td><td>0.2% gas; 10.0% curtailed; 14.2 GWh storage out</td></tr>
+                    <tr><td>Severe_Dunkelflaute (25%)</td><td>West / East / Celtic / Gas</td><td>92.6 / 64.3 / 99.7 / 247.2 GWh</td><td>49.5% gas; 0.5% curtailed; 13.4 GWh storage out</td></tr>
+                    <tr><td>High_Wind_Curtailment (25%)</td><td>West / East / Celtic / Gas</td><td>229.1 / 226.6 / 5.8 / 0.0 GWh</td><td>0.0% gas; 47.5% curtailed (206.9 GWh); 16.8 GWh storage out</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ==================== METHODOLOGY ==================== -->
+        <div id="sec-methodology" class="content-view" style="display:none;">
+            <div class="header-box">
+                <div class="header-tag">SpineOpt v1.2.0 Architecture</div>
+                <div class="header-title">Entity–Attribute–Value & Schema Design</div>
+                <div class="header-subtitle">Core SpineOpt v1.2.0 (`entity-flow`) modelling features demonstrated in `ireland_3node_stochastic.jl`.</div>
+            </div>
+
+            <div class="desc-box">
+                <strong>1. Entity-Flow Schema (`SpineOpt v1.2.0`):</strong><br>
+                Flow relationships use <span class="desc-formula">node__to_unit</span> and <span class="desc-formula">unit__to_node</span>, and conversion efficiency uses the superclass pair <span class="desc-formula">unit_flow__unit_flow</span> with <span class="desc-formula">flow_ratio_equality_coefficient</span> and a flat 4-string `entity_byname` (`[u, n_out, n_in, u]`).<br><br>
+                <strong>2. Non-Anticipative Two-Stage Investments via `ts_fix_zero_stage2`:</strong><br>
+                Using <span class="desc-formula">tb_inv = Day(1)</span> on <span class="desc-formula">weather_tree</span> with <span class="desc-formula">investment_count_fix_new</span> left unfixed on Day 1 (`Stage1_Root`) and fixed to `0.0` from `2030-01-08` onward ensures one deterministic Stage-1 build that persists seamlessly across all Stage-2 weather branches.<br><br>
+                <strong>3. Multi-Resolution Temporal Blocks:</strong><br>
+                Assigning <span class="desc-formula">tb_1h</span> to buses/BESS and <span class="desc-formula">tb_4h</span> to <span class="desc-formula">LDES_Reservoir</span> & <span class="desc-formula">Gas_Fuel</span> cuts LP size while preserving hourly grid and battery dynamics.
+            </div>
+        </div>
+
+        <!-- ==================== PARAMETERS ==================== -->
+        <div id="sec-parameters" class="content-view" style="display:none;">
+            <div class="header-box">
+                <div class="header-tag">Technical Inputs</div>
+                <div class="header-title">Model Input Parameters (`ireland_3node_stochastic.jl`)</div>
+                <div class="header-subtitle">Core cost, capacity, efficiency, and network assumptions used in the run.</div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr><th>Component</th><th>Parameter</th><th>Value</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>West_NW_Wind / Midlands / Dublin</td><td>Demand & VoLL</td><td>300 / 150 / 2,800–3,400 MW</td><td>`balance_penalty` = €10,000/MWh; +10% load in Dunkelflaute</td></tr>
+                    <tr><td>Line_West_Midlands / Midlands_Dublin</td><td>Capacity & Loss</td><td>1,400 MW / 1,600 MW (1% loss)</td><td>Bidirectional transmission limits</td></tr>
+                    <tr><td>Celtic_Interconnector</td><td>Capacity & Import Price</td><td>700 MW (3% loss) · €110/MWh</td><td>Connected via balanced `France_Grid` node</td></tr>
+                    <tr><td>Dublin_Gas_CCGT / OCGT</td><td>Cap / Eff / Fuel+CO₂</td><td>2,800 MW (55%) / 800 MW (38%)</td><td>€115/MWh_th $\rightarrow$ €209/MWh_e (CCGT), €303/MWh_e (OCGT)</td></tr>
+                    <tr><td>West_Onshore_Wind / East Offshore</td><td>Existing / Max Cum / CAPEX</td><td>1,500 / 400 MW · €1,800 / €3,000</td><td>Weekly amortised CAPEX (€/MW-wk)</td></tr>
+                    <tr><td>BESS_2h / LDES_48h</td><td>Power / RTE / Energy Cost</td><td>500 MW (88% RTE) / 500 MW (75% RTE)</td><td>€300 & €450/MW-wk converters; €160 & €15/MWh-wk storage</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ==================== POLICY CONTEXT & PROJECT FILES ==================== -->
+        <div id="sec-context" class="content-view" style="display:none;">
+            <div class="header-box">
+                <div class="header-tag">Background & User-Loaded Study Files</div>
+                <div class="header-title">Irish Policy Context & Project Artifacts</div>
+                <div class="header-subtitle">Connecting the 3-node SpineOpt exercise to the Irish grid/storage debate and loading files from your chosen directory.</div>
+            </div>
+
+            <div class="desc-box">
+                <strong>Policy Context (`Post on Renewables_Electricifcation_in_Ireland.txt`):</strong><br>
+                • <strong>Rising Curtailment & Grid Lag (Dr. Niall Burke):</strong> Wind/solar dispatch-down exceeded 13% and threatens 35–40% without storage/grid additions, while fossil backup still covers up to ~93% of demand on windless days and sets wholesale electricity prices.<br>
+                • <strong>Short-Duration Limits vs. LDES (Prof. Aoife Foley):</strong> 2-hour Li-ion batteries handle daily balancing but cannot survive multi-day winter Dunkelflaute lulls. Evaluating dedicated Irish LDES options—<strong>Silvermines (pumped hydro)</strong>, <strong>Rhode (CO₂ battery)</strong>, <strong>Rathrush (green hydrogen)</strong>—alongside the <strong>Celtic Interconnector</strong> requires stochastic, multi-resolution models like SpineOpt rather than deterministic annual averages.
+            </div>
+
+            <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
+                <button type="button" class="mini-btn primary" style="flex:0 0 auto; padding:8px 14px;" onclick="document.getElementById('folderPicker').click()">📂 Browse Study Folder</button>
+                <button type="button" class="mini-btn" style="flex:0 0 auto; padding:8px 14px;" onclick="document.getElementById('filePicker').click()">📄 Select Individual Files</button>
+                <span style="font-size:0.82rem; color:var(--text-muted);" id="files-hint">Using base path <code id="display-base-path">./</code> (or attach local files above to preview inline).</span>
+            </div>
+
+            <table>
+                <thead>
+                    <tr><th>Study Artifact</th><th>Role</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>ireland_3node_stochastic.jl</strong></td>
+                        <td>Julia/SpineOpt v1.2.0 model build, solve & extraction script</td>
+                        <td><span class="badge badge-gray" id="badge-jl">Path Link</span></td>
+                        <td>
+                            <a class="file-link" id="link-jl" href="ireland_3node_stochastic.jl" target="_blank">Open</a>
+                            <span id="prev-jl-wrap" style="display:none;"> &nbsp;|&nbsp; <button type="button" class="file-link" onclick="previewLoadedFile('jl')">Preview Inline</button></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Console_log.txt</strong></td>
+                        <td>HiGHS solver log & Stage-1 / Stage-2 summary output</td>
+                        <td><span class="badge badge-gray" id="badge-log">Path Link</span></td>
+                        <td>
+                            <a class="file-link" id="link-log" href="Console_log.txt" target="_blank">Open</a>
+                            <span id="prev-log-wrap" style="display:none;"> &nbsp;|&nbsp; <button type="button" class="file-link" onclick="previewLoadedFile('log')">Preview Inline</button></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>ireland_3node_input.sqlite</strong></td>
+                        <td>Programmatically populated Spine input database</td>
+                        <td><span class="badge badge-gray" id="badge-in">Path Link</span></td>
+                        <td><span id="info-in" style="font-size:0.82rem; color:var(--text-muted);">Open in Spine Toolbox / SQLite</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ireland_3node_output.sqlite</strong></td>
+                        <td>Solved SpineOpt output database (hourly flows, SOC, costs)</td>
+                        <td><span class="badge badge-gray" id="badge-out">Path Link</span></td>
+                        <td><span id="info-out" style="font-size:0.82rem; color:var(--text-muted);">Open in Spine Toolbox / SQLite</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div id="file-preview-box" class="preview-box"></div>
+        </div>
+
+    </div>
+
+    <script>
+        window.figureZoomLevels = { 'ov': 1.0, 'q1': 1.0, 'q2': 1.0, 'q3': 1.0 };
+        window.loadedFiles = { jl: null, log: null, inDb: null, outDb: null };
+
+        function zoomFigure(targetKey, delta, isReset = false) {
+            if (isReset) {
+                window.figureZoomLevels[targetKey] = 1.0;
+            } else {
+                let current = window.figureZoomLevels[targetKey] ?? 1.0;
+                window.figureZoomLevels[targetKey] = Math.max(0.5, Math.min(2.2, Math.round((current + delta) * 100) / 100));
+            }
+            const zoom = window.figureZoomLevels[targetKey];
+            const indicator = document.getElementById('zoom-indicator-' + targetKey);
+            if (indicator) indicator.textContent = Math.round(zoom * 100) + '%';
+
+            const targetWrap = document.getElementById('zoom-target-' + targetKey);
+            if (targetWrap) {
+                targetWrap.style.transformOrigin = 'top left';
+                targetWrap.style.transform = `scale(${zoom})`;
+            }
+        }
+
+        function toggleAccordion(header) {
+            const body = header.nextElementSibling;
+            const isOpen = header.classList.contains('open');
+            header.classList.toggle('open', !isOpen);
+            body.classList.toggle('open', !isOpen);
+        }
+
+        function showView(viewId, btn) {
+            document.querySelectorAll('.content-view').forEach(v => v.style.display = 'none');
+            document.querySelectorAll('#sidebar .nav-btn').forEach(b => b.classList.remove('active'));
+            const target = document.getElementById(viewId);
+            if (target) target.style.display = 'block';
+            if (btn) btn.classList.add('active');
+        }
+
+        function switchTab(btn, tabId) {
+            const bar = btn.parentElement;
+            bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const parent = bar.parentElement;
+            parent.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            const targetPane = document.getElementById(tabId);
+            if (targetPane) targetPane.classList.add('active');
+        }
+
+        function normalizeBasePath(p) {
+            let clean = (p || './').trim().replace(/\\/g, '/');
+            if (!clean) clean = './';
+            if (!clean.endsWith('/')) clean += '/';
+            if (/^[A-Za-z]:\//.test(clean)) clean = 'file:///' + clean;
+            return clean;
+        }
+
+        function applyCustomPaths() {
+            const rawRoot = document.getElementById('rootPath').value;
+            const outName = (document.getElementById('outDb').value || 'ireland_3node_output.sqlite').trim();
+            const base = normalizeBasePath(rawRoot);
+
+            if (!window.loadedFiles.jl) {
+                document.getElementById('link-jl').href = base + 'ireland_3node_stochastic.jl';
+            }
+            if (!window.loadedFiles.log) {
+                document.getElementById('link-log').href = base + 'Console_log.txt';
+            }
+            document.getElementById('display-base-path').textContent = rawRoot || './';
+            document.getElementById('status-msg').textContent = `Path active: ${rawRoot || './'} | DB: ${outName}`;
+        }
+
+        function handleSelectedFiles(fileList, isFolder) {
+            if (!fileList || fileList.length === 0) return;
+
+            let folderName = '';
+            let attachedCount = 0;
+
+            Array.from(fileList).forEach(file => {
+                if (isFolder && !folderName && file.webkitRelativePath) {
+                    folderName = file.webkitRelativePath.split('/')[0];
+                }
+                const lname = file.name.toLowerCase();
+                if (lname.endsWith('.jl')) {
+                    attachFile('jl', file, 'badge-jl', 'link-jl', 'prev-jl-wrap');
+                    attachedCount++;
+                } else if (lname.includes('log') && lname.endsWith('.txt')) {
+                    attachFile('log', file, 'badge-log', 'link-log', 'prev-log-wrap');
+                    parseConsoleLog(file);
+                    attachedCount++;
+                } else if (lname.includes('input') && lname.endsWith('.sqlite')) {
+                    window.loadedFiles.inDb = file;
+                    document.getElementById('badge-in').className = 'badge badge-green';
+                    document.getElementById('badge-in').textContent = 'Loaded';
+                    document.getElementById('info-in').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                    attachedCount++;
+                } else if (lname.includes('output') && lname.endsWith('.sqlite')) {
+                    window.loadedFiles.outDb = file;
+                    document.getElementById('outDb').value = file.name;
+                    document.getElementById('badge-out').className = 'badge badge-green';
+                    document.getElementById('badge-out').textContent = 'Loaded';
+                    document.getElementById('info-out').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                    attachedCount++;
+                }
+            });
+
+            if (folderName) {
+                document.getElementById('rootPath').value = folderName + '/';
+                document.getElementById('display-base-path').textContent = folderName + '/';
+            }
+            document.getElementById('status-msg').textContent = `Attached ${attachedCount} study file(s)${folderName ? ' from ' + folderName : ''}.`;
+        }
+
+        function attachFile(key, file, badgeId, linkId, prevWrapId) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                window.loadedFiles[key] = { name: file.name, text: e.target.result, url: URL.createObjectURL(file) };
+                document.getElementById(linkId).href = window.loadedFiles[key].url;
+                const badge = document.getElementById(badgeId);
+                badge.className = 'badge badge-green';
+                badge.textContent = 'Loaded';
+                document.getElementById(prevWrapId).style.display = 'inline';
+            };
+            reader.readAsText(file);
+        }
+
+        function previewLoadedFile(key) {
+            const box = document.getElementById('file-preview-box');
+            const f = window.loadedFiles[key];
+            if (!f) return;
+            box.style.display = 'block';
+            box.textContent = `=== ${f.name} ===\n\n` + f.text;
+        }
+
+        function parseConsoleLog(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const txt = e.target.result;
+                const costM = txt.match(/Expected Total System Cost.*?:\s*€([\d.]+)\s*Million/i);
+                const statusM = txt.match(/Solve status:\s*(\S+)/i);
+                const sizeM = txt.match(/LP has\s+(\d+)\s+rows;\s+(\d+)\s+cols/i);
+                const preM = txt.match(/Presolve reductions:\s*rows\s*(\d+).*?columns\s*(\d+)/i);
+                const iterM = txt.match(/Simplex\s+iterations:\s*(\d+)/i);
+                const timeM = txt.match(/HiGHS run time\s*:\s*([\d.]+)/i);
+
+                if (costM) document.getElementById('kpi-cost').textContent = `€${costM[1]} M`;
+                if (statusM) document.getElementById('kpi-status').textContent = `Stage 1 + Expected Stage 2 (${statusM[1]})`;
+
+                const dunkGas = txt.match(/Branch:\s*Severe_Dunkelflaute[\s\S]*?Gas Backup Generation\s*:\s*([\d.]+)\s*MWh\s*\(([\d.]+)%/);
+                if (dunkGas) {
+                    document.getElementById('kpi-dunk-gas').textContent = `${dunkGas[2]}%`;
+                    document.getElementById('kpi-dunk-mwh').textContent = `${(parseFloat(dunkGas[1]) / 1000).toFixed(1)} GWh thermal backup`;
+                }
+
+                const ldesE = txt.match(/LDES_Reservoir\s*:\s*([-\d.]+)\s*MWh energy capacity/);
+                const bessE = txt.match(/BESS_2h_Tank\s*:\s*([-\d.]+)\s*MWh energy capacity/);
+                if (ldesE && bessE) {
+                    const totMWh = Math.round(parseFloat(ldesE[1]) + parseFloat(bessE[1]));
+                    document.getElementById('kpi-storage').textContent = `${totMWh.toLocaleString()} MWh`;
+                    document.getElementById('kpi-storage-sub').textContent = `${Math.round(parseFloat(ldesE[1])).toLocaleString()} MWh LDES + ${Math.round(parseFloat(bessE[1]))} MWh BESS`;
+                }
+
+                const stormCurt = txt.match(/Branch:\s*High_Wind_Curtailment[\s\S]*?West Wind Curtailed \(Bottleneck\)\s*:\s*([\d.]+)\s*MWh\s*\(([\d.]+)%/);
+                if (stormCurt) {
+                    document.getElementById('kpi-curtail').textContent = `${stormCurt[2]}%`;
+                    document.getElementById('kpi-curtail-mwh').textContent = `${(parseFloat(stormCurt[1]) / 1000).toFixed(1)} GWh bottlenecked on 1.4 GW line`;
+                }
+
+                if (sizeM && preM && iterM && timeM && statusM) {
+                    document.getElementById('solver-summary-box').innerHTML =
+                        `• <strong>Engine:</strong> SpineOpt v1.2.0<br>` +
+                        `• <strong>Solver:</strong> HiGHS (LP)<br>` +
+                        `• <strong>Rows / Cols:</strong> ${Number(sizeM[1]).toLocaleString()} / ${Number(sizeM[2]).toLocaleString()}<br>` +
+                        `• <strong>Presolved:</strong> ${Number(preM[1]).toLocaleString()} / ${Number(preM[2]).toLocaleString()}<br>` +
+                        `• <strong>Simplex Iter:</strong> ${Number(iterM[1]).toLocaleString()} (${timeM[1]} s)<br>` +
+                        `• <strong>Status:</strong> ${statusM[1]}`;
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
