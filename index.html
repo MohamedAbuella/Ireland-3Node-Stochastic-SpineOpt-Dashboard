@@ -417,6 +417,7 @@
         </div>
 
         <button class="nav-btn" onclick="showView('sec-context', this)">Policy Context & Project Files</button>
+	<button class="nav-btn" onclick="showView('sec-github', this)">Code & Data Repository</button>
     </div>
 
     <!-- MAIN CONTENT -->
@@ -1037,6 +1038,27 @@
             </table>
 
             <div id="file-preview-box" class="preview-box"></div>
+        </div>
+
+<!-- ==================== SECTION: GITHUB REPO ==================== -->
+        <div id="sec-github" class="content-view" style="display:none;">
+            <div class="header-box">
+                <div class="header-title">Code and Data Availability</div>
+                <div class="header-subtitle">Open-source repository and model resources for the Ireland 3-Node SpineOpt case study.</div>
+            </div>
+            <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                <h3 style="color: var(--primary); margin-bottom: 12px; font-size: 1.2rem;">GitHub Repo</h3>
+                <p style="color: var(--text-main); font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px;">
+                    The SpineOpt model script (<code>ireland_3node_stochastic.jl</code>), solver logs, input/output SQLite databases, and this dashboard are hosted in the project repository.
+                </p>
+                <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 6px; padding: 16px 20px; display: inline-flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 1.2rem;">🔗</span>
+                    <a href="https://github.com/MohamedAbuella/Ireland-3Node-Stochastic-SpineOpt-Dashboard" target="_blank" style="color: var(--primary-light); font-weight: 600; text-decoration: none; font-size: 1.05rem;">
+                        https://github.com/MohamedAbuella/Ireland-3Node-Stochastic-SpineOpt-Dashboard
+
+                    </a>
+                </div>
+            </div>
         </div>
 
     </div>
