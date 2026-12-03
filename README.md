@@ -1,6 +1,6 @@
 # Ireland 3-Node Stochastic Power System & Capacity Expansion Dashboard
 
-[![Explore Interactive Dashboard](https://img.shields.io/badge/📊_Explore_Interactive_Dashboard-Click_Here-blue?style=for-the-badge)](./index.html)
+[![Explore Interactive Dashboard](https://img.shields.io/badge/📊_Explore_Interactive_Dashboard-Click_Here-blue?style=for-the-badge)](https://github.com/MohamedAbuella/Ireland-3Node-Stochastic-SpineOpt-Dashboard)
 
 A two-stage stochastic capacity expansion, storage sizing, and economic dispatch modeling case study and interactive dashboard for a 3-node Irish power system (**West_NW_Wind**, **Midlands_Storage**, **Dublin_East**), built with **SpineOpt v1.2.0** (entity-flow schema) and **HiGHS**.
 
