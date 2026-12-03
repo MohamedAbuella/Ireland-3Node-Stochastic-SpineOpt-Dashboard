@@ -367,7 +367,7 @@
         </div>
 
         <div class="path-settings">
-            <details open>
+            <details>
                 <summary>⚙️ Local Study Directory</summary>
                 <label for="rootPath">Root Folder / Base Path:</label>
                 <input type="text" id="rootPath" value="./" placeholder="./ or path/to/study_folder">
@@ -422,7 +422,7 @@
     <!-- MAIN CONTENT -->
     <div id="content-area">
 
-        <!-- ==================== EXECUTIVE STUDY OVERVIEW ==================== -->
+<!-- ==================== EXECUTIVE STUDY OVERVIEW ==================== -->
         <div id="sec-overview" class="content-view">
             <div class="header-box">
                 <div class="header-tag">SpineOpt v1.2.0 · 2-Stage Stochastic Exercise</div>
@@ -450,31 +450,6 @@
                     <div class="kpi-title">Storm West Curtailment</div>
                     <div class="kpi-value" id="kpi-curtail">47.5%</div>
                     <div class="kpi-delta warn" id="kpi-curtail-mwh">206.9 GWh bottlenecked on 1.4 GW line</div>
-                </div>
-            </div>
-
-            <div class="desc-box" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:24px;">
-                <div style="flex:1 1 420px;">
-                    <strong style="color:var(--primary); font-size:0.96rem;">Study Scope & Core Policy Insights</strong>
-                    <p style="margin:6px 0 10px; color:#475569;">
-                        Inspired by current debates on Irish electricity decarbonisation (Burke & Foley), this exercise models Ireland's structural grid trade-offs: West onshore wind behind a <span class="desc-formula">1,400 MW</span> West–Midlands bottleneck, East demand & offshore wind (`Dublin_East`), short-duration BESS vs. LDES, and multi-day winter wind lulls (<strong>Dunkelflaute</strong>).
-                    </p>
-                    <ul style="margin-left:18px; color:#334155; line-height:1.6;">
-                        <li><strong>Near-Zero Gas on Windy Weeks:</strong> Stage-1 builds (`3.59 GW` West Wind, `2.00 GW` East Offshore, `326 MW / 10.3 GWh` LDES, `114 MW / 550 MWh` BESS) push gas down to <strong>0.2%</strong> in Normal Winter and <strong>0.0%</strong> in Wind Storms.</li>
-                        <li><strong>Day-1 Pre-Charging for Dunkelflaute:</strong> Anticipating a 25% chance of a 4-day calm, LDES pre-charges to <strong>2,602 MWh</strong> on Day 1 (`Stage1_Root`) and discharges <strong>10.3 GWh</strong> during Dunkelflaute—yet gas backup still supplies <strong>49.5%</strong> (`247.2 GWh`) alongside `99.7 GWh` French imports.</li>
-                        <li><strong>Grid Congestion Penalty:</strong> During Atlantic storms, the `1,400 MW` West–Midlands line forces <strong>206.9 GWh (47.5%)</strong> of West wind curtailment despite LDES filling 100% of its `10,311 MWh` reservoir.</li>
-                    </ul>
-                </div>
-                <div style="flex:0 0 220px; background:#f8fafc; border:1px solid var(--border-color); border-radius:8px; padding:14px;">
-                    <strong style="font-size:0.84rem; color:var(--primary); display:block; margin-bottom:6px;">Solver Summary</strong>
-                    <div id="solver-summary-box" style="font-size:0.78rem; color:#334155; line-height:1.65;">
-                        • <strong>Engine:</strong> SpineOpt v1.2.0<br>
-                        • <strong>Solver:</strong> HiGHS 1.16.0 (LP)<br>
-                        • <strong>Rows / Cols:</strong> 17,176 / 16,363<br>
-                        • <strong>Presolved:</strong> 4,079 / 9,006<br>
-                        • <strong>Simplex Iter:</strong> 4,782 (0.15 s)<br>
-                        • <strong>Status:</strong> OPTIMAL (0.00% gap)
-                    </div>
                 </div>
             </div>
 
@@ -566,6 +541,31 @@
                 </div>
                 <div class="caption-bar">
                     <span>Figure 1: Spatial topology, transmission limits, temporal blocks (`tb_1h` vs `tb_4h`), and Stage-1 capacity additions.</span>
+                </div>
+            </div>
+
+            <div class="desc-box" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:24px;">
+                <div style="flex:1 1 420px;">
+                    <strong style="color:var(--primary); font-size:0.96rem;">Study Scope & Core Policy Insights</strong>
+                    <p style="margin:6px 0 10px; color:#475569;">
+                        Inspired by current debates on Irish electricity decarbonisation (Burke & Foley), this exercise models Ireland's structural grid trade-offs: West onshore wind behind a <span class="desc-formula">1,400 MW</span> West–Midlands bottleneck, East demand & offshore wind (`Dublin_East`), short-duration BESS vs. LDES, and multi-day winter wind lulls (<strong>Dunkelflaute</strong>).
+                    </p>
+                    <ul style="margin-left:18px; color:#334155; line-height:1.6;">
+                        <li><strong>Near-Zero Gas on Windy Weeks:</strong> Stage-1 builds (`3.59 GW` West Wind, `2.00 GW` East Offshore, `326 MW / 10.3 GWh` LDES, `114 MW / 550 MWh` BESS) push gas down to <strong>0.2%</strong> in Normal Winter and <strong>0.0%</strong> in Wind Storms.</li>
+                        <li><strong>Day-1 Pre-Charging for Dunkelflaute:</strong> Anticipating a 25% chance of a 4-day calm, LDES pre-charges to <strong>2,602 MWh</strong> on Day 1 (`Stage1_Root`) and discharges <strong>10.3 GWh</strong> during Dunkelflaute—yet gas backup still supplies <strong>49.5%</strong> (`247.2 GWh`) alongside `99.7 GWh` French imports.</li>
+                        <li><strong>Grid Congestion Penalty:</strong> During Atlantic storms, the `1,400 MW` West–Midlands line forces <strong>206.9 GWh (47.5%)</strong> of West wind curtailment despite LDES filling 100% of its `10,311 MWh` reservoir.</li>
+                    </ul>
+                </div>
+                <div style="flex:0 0 220px; background:#f8fafc; border:1px solid var(--border-color); border-radius:8px; padding:14px;">
+                    <strong style="font-size:0.84rem; color:var(--primary); display:block; margin-bottom:6px;">Solver Summary</strong>
+                    <div id="solver-summary-box" style="font-size:0.78rem; color:#334155; line-height:1.65;">
+- <strong>Engine:</strong> SpineOpt v1.2.0<br>
+- <strong>Solver:</strong> HiGHS 1.16.0 (LP)<br>
+- <strong>Rows / Cols:</strong> 17,176 / 16,363<br>
+- <strong>Presolved:</strong> 4,079 / 9,006<br>
+- <strong>Simplex Iter:</strong> 4,782 (0.15 s)<br>
+- <strong>Status:</strong> OPTIMAL (0.00% gap)
+                    </div>
                 </div>
             </div>
         </div>
