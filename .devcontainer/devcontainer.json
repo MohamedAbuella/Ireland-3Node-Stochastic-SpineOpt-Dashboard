@@ -1,6 +1,5 @@
 {
   "name": "SpineOpt Julia Environment",
-  "image": "https://microsoft.com",
   "features": {
     "ghcr.io/julialang/devcontainer-features/julia:1": {
       "version": "1.10"
