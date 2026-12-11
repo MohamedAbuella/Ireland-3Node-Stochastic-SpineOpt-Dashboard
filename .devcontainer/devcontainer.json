@@ -5,7 +5,7 @@
       "version": "1.10"
     }
   },
-  "postCreateCommand": "julia --project=Ex1 -e 'using Pkg; Pkg.Registry.add(\"General\"); Pkg.Registry.add(RegistrySpec(url=\"https://github.com\")); Pkg.instantiate(); Pkg.precompile()'",
+  "postCreateCommand": "julia --project=Ex1 -e 'using Pkg; Pkg.Registry.add(\"General\"); Pkg.Registry.add(RegistrySpec(url=\"https://github.com/spine-tools/SpineJuliaRegistry\")); Pkg.instantiate(); Pkg.precompile()'",
   "customizations": {
     "vscode": {
       "extensions": [
