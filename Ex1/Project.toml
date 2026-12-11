@@ -1,10 +1,5 @@
 [deps]
-Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+HiGHS = "87dc4568-4c63-4d18-b0c0-bb2238e4078b"
 JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
-Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
-SpineInterface = "27996c0f-6a6c-4a34-8d2f-3699e0835c2a"
-SpineOpt = "f6622113-96c6-45a8-99c1-74e291d1d440"
-
-[compat]
-SpineOpt = "1.2.0"
-julia = "1.10"
+SpineInterface = "0cda1612-498a-11e9-3c92-77fa82595a4f"
+SpineOpt = "0d8fc150-4032-4b6e-9540-20efcb304861"
